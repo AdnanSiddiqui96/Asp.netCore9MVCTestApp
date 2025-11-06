@@ -1,0 +1,106 @@
+@model IEnumerable<MyMvcApp.Models.Employee>
+@{
+    ViewData["Title"] = "Employees";
+    var currentPage = (int)ViewBag.CurrentPage;
+    var totalPages = (int)ViewBag.TotalPages;
+    string search = ViewBag.Search ?? "";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Employee List</h4>
+        <a class="btn btn-light btn-sm" href="/Employee/Create">➕ Create</a>
+    </div>
+
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <input type="text" name="search" value="@search" class="form-control" placeholder="Search by name or designation..." />
+            </div>
+            <div class="col-md-4 text-end">
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+                <a href="/Employee" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+
+        <!-- Bulk Upload Section -->
+        <div class="mb-3 p-3 border rounded bg-light">
+            <h6 class="fw-bold">📤 Bulk Import Employees</h6>
+            <form asp-action="ImportCsv" method="post" enctype="multipart/form-data" class="d-inline-block me-3">
+                <input type="file" name="file" accept=".csv" required class="form-control-file d-inline-block" />
+                <button type="submit" class="btn btn-sm btn-success ms-2">Import CSV</button>
+            </form>
+
+            <form asp-action="ImportExcel" method="post" enctype="multipart/form-data" class="d-inline-block">
+                <input type="file" name="file" accept=".xls,.xlsx" required class="form-control-file d-inline-block" />
+                <button type="submit" class="btn btn-sm btn-primary ms-2">Import Excel</button>
+            </form>
+
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success mt-2">@TempData["Message"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger mt-2">@TempData["Error"]</div>
+            }
+        </div>
+
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>Designation</th>
+                    <th style="width:160px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var emp in Model)
+                    {
+                        <tr>
+                            <td>@emp.Name</td>
+                            <td>@emp.Address</td>
+                            <td>@emp.Designation</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-warning" href="/Employee/Edit/@emp.Id">✏️ Edit</a>
+                                <a class="btn btn-sm btn-outline-danger" href="/Employee/Delete/@emp.Id" onclick="return confirm('Delete this employee?');">🗑 Delete</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">No employees found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="?search=@search&page=@(currentPage - 1)">Previous</a>
+                    </li>
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" href="?search=@search&page=@i">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="?search=@search&page=@(currentPage + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
